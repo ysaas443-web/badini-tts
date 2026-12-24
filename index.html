@@ -6,339 +6,241 @@
   <title>Badini TTS Studio</title>
   <style>
     :root {
-      --bg: #0f131a;
-      --card: #171d28;
-      --border: #2a3446;
-      --text: #eef2f7;
-      --muted: #9aa7bd;
-      --accent: #3b82f6;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --border: #334155;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
       padding: 20px;
     }
     .wrap {
-      max-width: 820px;
+      max-width: 760px;
       margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 12px 30px rgba(0,0,0,.35);
-    }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
-    .grid {
+      border-radius: 14px;
+      padding: 18px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
     }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    input, select, textarea {
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { font-size: 0.85rem; color: var(--muted); display: grid; gap: 6px; }
+    input, select, textarea, button {
       width: 100%;
-      background: #0d1117;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
+      font-size: 0.95rem;
     }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.7; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
     button {
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 600;
       cursor: pointer;
-      color: #fff;
       background: var(--accent);
+      color: #06202e;
+      font-weight: 700;
+      border: none;
+      width: auto;
+      padding: 10px 16px;
     }
-    button.secondary { background: #263142; }
-    button.success { background: var(--accent-2); color: #08150c; }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    .preset-info {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #101622;
-      border: 1px dashed var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .audio-box {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #0d1117;
-      border: 1px solid var(--border);
-    }
-    audio { width: 100%; margin-top: 8px; }
+    button.secondary { background: #334155; color: var(--text); }
     .status {
-      margin-top: 12px;
-      font-size: 13px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
       white-space: pre-wrap;
-      color: var(--muted);
+      word-break: break-word;
     }
-    .err { color: #fca5a5; }
-    .ok { color: #86efac; }
+    .ok { border-color: var(--ok); color: var(--ok); }
+    .err { border-color: var(--danger); color: var(--danger); }
+    audio { width: 100%; margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Badini TTS Studio</h1>
-    <p class="sub">کۆنتڕۆڵا هەستێن دەنگی، خێرایی، و ئێکگرتنا ڕستان بۆ تاقیکرنا بادینی</p>
+    <div class="card">
+      <h1>Badini TTS Studio</h1>
+      <p class="sub">ڕێکخستنا ElevenLabs ب شێوەیەکێ ڕێکخستی دگەل پشکنینا ڕوون یا خەلەتیێن API.</p>
 
-    <div class="grid">
-      <div>
-        <label for="apiKey">ElevenLabs API Key</label>
-        <input id="apiKey" type="password" placeholder="sk_..." />
+      <div class="grid-2">
+        <label>
+          API Key
+          <input id="apiKey" type="password" placeholder="sk_..." autocomplete="off" />
+        </label>
+        <label>
+          Voice ID
+          <input id="voiceId" type="text" placeholder="21m00Tcm4TlvDq8ikWAM" />
+        </label>
       </div>
-      <div>
-        <label for="voiceId">Voice ID</label>
-        <input id="voiceId" type="text" value="21m00Tcm4TlvDq8ikWAM" />
-      </div>
-      <div>
-        <label for="modelId">مۆدێل</label>
-        <select id="modelId">
-          <option value="eleven_turbo_v2_5" selected>Turbo v2.5 (خێراتر / ڕیتم باشتر)</option>
-          <option value="eleven_multilingual_v2">Multilingual v2</option>
-        </select>
-      </div>
-      <div>
-        <label for="emotion">هەستێ دەنگی (Preset)</label>
-        <select id="emotion">
-          <option value="natural" selected>سروشتی / ڕۆژانە</option>
-          <option value="calm">نەرم و هێمن</option>
-          <option value="fear">ب ترس / هشیار</option>
-          <option value="laugh">ب کەنی / سڤک</option>
-        </select>
-      </div>
-    </div>
 
-    <div class="grid">
-      <div>
-        <label for="proxyUrl">Proxy URL (ئەگەر پێدڤی بوو)</label>
-        <input id="proxyUrl" type="text" placeholder="https://your-worker.workers.dev" />
+      <div class="grid-2">
+        <label>
+          مۆدێل (Model)
+          <select id="modelId">
+            <option value="eleven_turbo_v2_5" selected>Turbo v2.5 (eleven_turbo_v2_5)</option>
+            <option value="eleven_multilingual_v2">Multilingual v2 (eleven_multilingual_v2)</option>
+          </select>
+        </label>
+        <label>
+          هەستێ دەنگی (Preset)
+          <select id="emotionPreset">
+            <option value="calm">هێمن / ئاسایی</option>
+            <option value="dramatic">ترس / هشیار</option>
+            <option value="energetic">کەنی / چالاک</option>
+          </select>
+        </label>
       </div>
-      <div>
-        <label for="mergeMode">شێوازێ تێکستی</label>
-        <select id="mergeMode">
-          <option value="merged" selected>هەمی دگەل ئێک (بێی پچڕانا زێدە)</option>
-          <option value="punctuated">ب خاڵبەندیێ سڤک</option>
-        </select>
+
+      <div class="row">
+        <button class="secondary" type="button" id="saveBtn">هەلگرتنا ڕێکخستنان</button>
+        <button class="secondary" type="button" id="useRachelBtn">Premade: Rachel</button>
+        <button class="secondary" type="button" id="useJoshBtn">Premade: Josh</button>
       </div>
     </div>
 
-    <div class="preset-info" id="presetInfo"></div>
+    <div class="card">
+      <label>
+        دەقێ بادینی
+        <textarea id="textInput" placeholder="ل ڤێرێ دەقێ خۆ بنڤیسە...">سڵاڤ برا، ئەڤە تاقیکرنا دەنگێ بادینی یە د ستۆدیۆیێ دا.</textarea>
+      </label>
 
-    <div style="margin-top: 12px;">
-      <label for="textInput">دەقێ بادینی</label>
-      <textarea id="textInput">سڵاو ڕیو ئێک ژ مەترسیدارترین کەس د جیهانا کوردان دا</textarea>
-    </div>
+      <div class="row">
+        <button type="button" id="generateBtn">بکە دەنگ</button>
+        <button class="secondary" type="button" id="clearErrBtn">پاقژکرنا پەیامێ</button>
+      </div>
 
-    <div class="row">
-      <button id="saveBtn" class="secondary" type="button">هەلگرتنا ڕێکخستنان</button>
-      <button id="speakBtn" class="success" type="button">بکە دەنگ</button>
-      <button id="downloadBtn" class="secondary" type="button" disabled>داگرتنا MP3</button>
-    </div>
-
-    <div class="audio-box">
-      <div>ئەنجامێ دەنگی</div>
       <audio id="player" controls></audio>
+      <div id="status" class="status">ئامادەیە بۆ کارکرن.</div>
     </div>
-
-    <div id="status" class="status">ئامادەیە.</div>
   </div>
 
   <script>
-    const EMOTION_PRESETS = {
-      natural: {
-        label: "سروشتی / ڕۆژانە",
-        stability: 0.40,
-        similarity_boost: 0.78,
-        style: 0.20,
-        use_speaker_boost: true,
-        speed: 1.08
-      },
-      calm: {
-        label: "نەرم و هێمن",
-        stability: 0.68,
-        similarity_boost: 0.82,
-        style: 0.10,
-        use_speaker_boost: true,
-        speed: 0.96
-      },
-      fear: {
-        label: "ب ترس / هشیار",
-        stability: 0.24,
-        similarity_boost: 0.72,
-        style: 0.48,
-        use_speaker_boost: true,
-        speed: 1.06
-      },
-      laugh: {
-        label: "ب کەنی / سڤک",
-        stability: 0.20,
-        similarity_boost: 0.76,
-        style: 0.68,
-        use_speaker_boost: true,
-        speed: 1.16
-      }
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = "badini_tts_studio_v2";
+
+    const PRESETS = {
+      calm:      { stability: 0.65, similarity_boost: 0.78, style: 0.15 },
+      dramatic:  { stability: 0.32, similarity_boost: 0.85, style: 0.65 },
+      energetic: { stability: 0.42, similarity_boost: 0.75, style: 0.50 }
     };
 
-    const el = (id) => document.getElementById(id);
-    let lastBlobUrl = null;
-    let lastBlob = null;
-
-    function updatePresetInfo() {
-      const key = el("emotion").value;
-      const p = EMOTION_PRESETS[key];
-      el("presetInfo").textContent =
-        `${p.label} — stability: ${p.stability}, similarity: ${p.similarity_boost}, style: ${p.style}, speed: ${p.speed}`;
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.apiKey) $("apiKey").value = s.apiKey;
+        if (s.voiceId) $("voiceId").value = s.voiceId;
+        if (s.modelId) $("modelId").value = s.modelId;
+        if (s.emotionPreset) $("emotionPreset").value = s.emotionPreset;
+      } catch (_) {}
     }
 
-    function loadSaved() {
-      const saved = JSON.parse(localStorage.getItem("badini_tts_cfg") || "{}");
-      if (saved.apiKey) el("apiKey").value = saved.apiKey;
-      if (saved.voiceId) el("voiceId").value = saved.voiceId;
-      if (saved.modelId) el("modelId").value = saved.modelId;
-      if (saved.emotion) el("emotion").value = saved.emotion;
-      if (saved.proxyUrl) el("proxyUrl").value = saved.proxyUrl;
-      if (saved.mergeMode) el("mergeMode").value = saved.mergeMode;
-      updatePresetInfo();
-    }
-
-    function saveCfg() {
-      const cfg = {
-        apiKey: el("apiKey").value.trim(),
-        voiceId: el("voiceId").value.trim(),
-        modelId: el("modelId").value,
-        emotion: el("emotion").value,
-        proxyUrl: el("proxyUrl").value.trim(),
-        mergeMode: el("mergeMode").value
+    function saveSettings() {
+      const data = {
+        apiKey: $("apiKey").value.trim(),
+        voiceId: $("voiceId").value.trim(),
+        modelId: $("modelId").value,
+        emotionPreset: $("emotionPreset").value
       };
-      localStorage.setItem("badini_tts_cfg", JSON.stringify(cfg));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       setStatus("ڕێکخستن هاتنە هەلگرتن.", "ok");
     }
 
-    function prepareText(raw, mode) {
-      let t = raw.replace(/\s+/g, " ").trim();
-      if (mode === "merged") {
-        t = t.replace(/[،؛:.!?]+/g, " ").replace(/\s+/g, " ").trim();
-      }
-      return t;
+    function setStatus(msg, type = "") {
+      const el = $("status");
+      el.className = "status " + type;
+      el.textContent = msg;
     }
 
-    function setStatus(msg, cls = "") {
-      const s = el("status");
-      s.className = "status " + cls;
-      s.textContent = msg;
-    }
-
-    async function speak() {
-      const apiKey = el("apiKey").value.trim();
-      const voiceId = el("voiceId").value.trim();
-      const modelId = el("modelId").value;
-      const emotionKey = el("emotion").value;
-      const proxyUrl = el("proxyUrl").value.trim().replace(/\/+$/, "");
-      const text = prepareText(el("textInput").value, el("mergeMode").value);
+    async function generateSpeech() {
+      const apiKey = $("apiKey").value.trim();
+      const voiceId = $("voiceId").value.trim();
+      const modelId = $("modelId").value;
+      const text = $("textInput").value.trim();
+      const preset = PRESETS[$("emotionPreset").value] || PRESETS.calm;
 
       if (!apiKey || !voiceId || !text) {
-        setStatus("API Key، Voice ID و دەق پێدڤی نە.", "err");
+        setStatus("هیڤیە API Key، Voice ID و دەقی پڕ بکە.", "err");
         return;
       }
 
-      const preset = EMOTION_PRESETS[emotionKey] || EMOTION_PRESETS.natural;
-      const endpoint = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`;
-      const url = proxyUrl ? `${proxyUrl}/?url=${encodeURIComponent(endpoint)}` : endpoint;
-
-      const bodyWithSpeed = {
-        text,
-        model_id: modelId,
-        voice_settings: {
-          stability: preset.stability,
-          similarity_boost: preset.similarity_boost,
-          style: preset.style,
-          use_speaker_boost: preset.use_speaker_boost,
-          speed: preset.speed
-        }
-      };
-
-      el("speakBtn").disabled = true;
-      setStatus("دەنگ دهێتە چێکرن...");
+      saveSettings();
+      setStatus("دەنگ دهێتە دروستکرن...", "");
 
       try {
-        let res = await fetch(url, {
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
           method: "POST",
           headers: {
-            "Content-Type": "application/json",
             "xi-api-key": apiKey,
+            "Content-Type": "application/json",
             "Accept": "audio/mpeg"
           },
-          body: JSON.stringify(bodyWithSpeed)
+          body: JSON.stringify({
+            text,
+            model_id: modelId,
+            voice_settings: {
+              stability: preset.stability,
+              similarity_boost: preset.similarity_boost,
+              style: preset.style,
+              use_speaker_boost: true
+            }
+          })
         });
-
-        // ئەگەر مۆدێل/ئێندپۆینت speed رەت بکەت، بێی speed دووبارە دکەت
-        if (!res.ok && res.status === 400) {
-          const fallbackBody = { ...bodyWithSpeed };
-          fallbackBody.voice_settings = { ...preset };
-          delete fallbackBody.voice_settings.speed;
-          res = await fetch(url, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "xi-api-key": apiKey,
-              "Accept": "audio/mpeg"
-            },
-            body: JSON.stringify(fallbackBody)
-          });
-        }
 
         if (!res.ok) {
           const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
+          let hint = "";
+          if (res.status === 402 || errText.includes("paid_plan_required")) {
+            hint = "\nتێبینی: ئەڤ Voice IDـە یێ Library/Cloned یە و ل سەر Free ب API ناهێتە بکارئینان. Premade: Rachel تاقی بکە.";
+          }
+          setStatus(`HTTP ${res.status}: ${errText}${hint}`, "err");
+          return;
         }
 
         const blob = await res.blob();
-        if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
-        lastBlob = blob;
-        lastBlobUrl = URL.createObjectURL(blob);
-
-        el("player").src = lastBlobUrl;
-        el("player").play().catch(() => {});
-        el("downloadBtn").disabled = false;
-        setStatus(`دەنگ ب سەرکەفتی دروست بوو (${preset.label}).`, "ok");
-      } catch (e) {
-        setStatus(`خەلەتی: ${e.message}`, "err");
-      } finally {
-        el("speakBtn").disabled = false;
+        const url = URL.createObjectURL(blob);
+        $("player").src = url;
+        $("player").play().catch(() => {});
+        setStatus("دەنگ ب سەرکەفتی هاتە دروستکرن.", "ok");
+      } catch (err) {
+        setStatus("خەلەتی د پەیوەندیێ دا: " + err.message, "err");
       }
     }
 
-    function downloadMp3() {
-      if (!lastBlobUrl) return;
-      const a = document.createElement("a");
-      a.href = lastBlobUrl;
-      a.download = `badini-${el("emotion").value}.mp3`;
-      a.click();
-    }
+    $("saveBtn").addEventListener("click", saveSettings);
+    $("useRachelBtn").addEventListener("click", () => {
+      $("voiceId").value = "21m00Tcm4TlvDq8ikWAM";
+      saveSettings();
+    });
+    $("useJoshBtn").addEventListener("click", () => {
+      $("voiceId").value = "TxGEqnHWrfWFTfGW9XjX";
+      saveSettings();
+    });
+    $("generateBtn").addEventListener("click", generateSpeech);
+    $("clearErrBtn").addEventListener("click", () => setStatus("ئامادەیە بۆ کارکرن.", ""));
 
-    el("emotion").addEventListener("change", updatePresetInfo);
-    el("saveBtn").addEventListener("click", saveCfg);
-    el("speakBtn").addEventListener("click", speak);
-    el("downloadBtn").addEventListener("click", downloadMp3);
-
-    loadSaved();
+    loadSettings();
   </script>
 </body>
 </html>
