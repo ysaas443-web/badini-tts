@@ -23,7 +23,7 @@
       padding: 20px;
     }
     .wrap {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -39,9 +39,19 @@
     h1 { margin: 0; font-size: 1.35rem; }
     .sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
     label { font-size: 0.85rem; color: var(--muted); display: grid; gap: 6px; }
-    input, select, textarea, button {
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    input[type="text"], input[type="password"], select, textarea, button {
       width: 100%;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -49,6 +59,11 @@
       color: var(--text);
       padding: 10px 12px;
       font-size: 0.95rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
     textarea { min-height: 110px; resize: vertical; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -80,7 +95,7 @@
   <div class="wrap">
     <div class="card">
       <h1>Badini TTS Studio</h1>
-      <p class="sub">ڕێکخستنا ElevenLabs ب شێوەیەکێ ڕێکخستی دگەل پشکنینا ڕوون یا خەلەتیێن API.</p>
+      <p class="sub">کۆنترۆڵا دەستی یا دەنگی دگەل پشکنینا ڕوون یا خەلەتیێن ElevenLabs API.</p>
 
       <div class="grid-2">
         <label>
@@ -97,18 +112,48 @@
         <label>
           مۆدێل (Model)
           <select id="modelId">
-            <option value="eleven_turbo_v2_5" selected>Turbo v2.5 (eleven_turbo_v2_5)</option>
-            <option value="eleven_multilingual_v2">Multilingual v2 (eleven_multilingual_v2)</option>
+            <option value="eleven_multilingual_v2" selected>Multilingual v2 (eleven_multilingual_v2)</option>
+            <option value="eleven_turbo_v2_5">Turbo v2.5 (eleven_turbo_v2_5)</option>
           </select>
         </label>
         <label>
-          هەستێ دەنگی (Preset)
+          پێشوەختەیا هەستی (Preset)
           <select id="emotionPreset">
             <option value="calm">هێمن / ئاسایی</option>
             <option value="dramatic">ترس / هشیار</option>
             <option value="energetic">کەنی / چالاک</option>
+            <option value="custom">دەستی (Custom)</option>
           </select>
         </label>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="padding: 12px; gap: 6px;">
+          <div class="slider-head">
+            <span>Stability</span>
+            <span id="stabilityVal">0.75</span>
+          </div>
+          <input id="stability" type="range" min="0" max="1" step="0.01" value="0.75" />
+          <span class="sub" style="font-size: 0.78rem;">بلندتر = جێگیرتر و کێمتر گوهۆڕینا پیتان</span>
+        </div>
+
+        <div class="card" style="padding: 12px; gap: 6px;">
+          <div class="slider-head">
+            <span>Similarity Boost</span>
+            <span id="similarityVal">0.80</span>
+          </div>
+          <input id="similarity" type="range" min="0" max="1" step="0.01" value="0.80" />
+          <span class="sub" style="font-size: 0.78rem;">نێزیکبوون ژ دەنگێ سەرەکی</span>
+        </div>
+
+        <div class="card" style="padding: 12px; gap: 6px;">
+          <div class="slider-head">
+            <span>Style</span>
+            <span id="styleVal">0.10</span>
+          </div>
+          <input id="style" type="range" min="0" max="1" step="0.01" value="0.10" />
+          <span class="sub" style="font-size: 0.78rem;">کێمتر = ڕوونتر بۆ پیتێن وەک «ق»</span>
+        </div>
       </div>
 
       <div class="row">
@@ -136,24 +181,46 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const STORAGE_KEY = "badini_tts_studio_v2";
+    const STORAGE_KEY = "badini_tts_studio_v3";
 
     const PRESETS = {
-      calm:      { stability: 0.65, similarity_boost: 0.78, style: 0.15 },
-      dramatic:  { stability: 0.32, similarity_boost: 0.85, style: 0.65 },
-      energetic: { stability: 0.42, similarity_boost: 0.75, style: 0.50 }
+      calm:      { stability: 0.75, similarity_boost: 0.80, style: 0.10 },
+      dramatic:  { stability: 0.35, similarity_boost: 0.85, style: 0.60 },
+      energetic: { stability: 0.45, similarity_boost: 0.78, style: 0.45 }
     };
+
+    function syncLabels() {
+      $("stabilityVal").textContent = Number($("stability").value).toFixed(2);
+      $("similarityVal").textContent = Number($("similarity").value).toFixed(2);
+      $("styleVal").textContent = Number($("style").value).toFixed(2);
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      $("stability").value = p.stability;
+      $("similarity").value = p.similarity_boost;
+      $("style").value = p.style;
+      syncLabels();
+    }
 
     function loadSettings() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
+        if (!raw) {
+          syncLabels();
+          return;
+        }
         const s = JSON.parse(raw);
         if (s.apiKey) $("apiKey").value = s.apiKey;
         if (s.voiceId) $("voiceId").value = s.voiceId;
         if (s.modelId) $("modelId").value = s.modelId;
         if (s.emotionPreset) $("emotionPreset").value = s.emotionPreset;
+        if (typeof s.stability === "number") $("stability").value = s.stability;
+        if (typeof s.similarity_boost === "number") $("similarity").value = s.similarity_boost;
+        if (typeof s.style === "number") $("style").value = s.style;
       } catch (_) {}
+      syncLabels();
     }
 
     function saveSettings() {
@@ -161,10 +228,13 @@
         apiKey: $("apiKey").value.trim(),
         voiceId: $("voiceId").value.trim(),
         modelId: $("modelId").value,
-        emotionPreset: $("emotionPreset").value
+        emotionPreset: $("emotionPreset").value,
+        stability: Number($("stability").value),
+        similarity_boost: Number($("similarity").value),
+        style: Number($("style").value)
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      setStatus("ڕێکخستن هاتنە هەلگرتن.", "ok");
+      setStatus("ڕێکخستن و سڵایدەر هاتنە هەلگرتن.", "ok");
     }
 
     function setStatus(msg, type = "") {
@@ -178,7 +248,6 @@
       const voiceId = $("voiceId").value.trim();
       const modelId = $("modelId").value;
       const text = $("textInput").value.trim();
-      const preset = PRESETS[$("emotionPreset").value] || PRESETS.calm;
 
       if (!apiKey || !voiceId || !text) {
         setStatus("هیڤیە API Key، Voice ID و دەقی پڕ بکە.", "err");
@@ -187,6 +256,13 @@
 
       saveSettings();
       setStatus("دەنگ دهێتە دروستکرن...", "");
+
+      const voiceSettings = {
+        stability: Number($("stability").value),
+        similarity_boost: Number($("similarity").value),
+        style: Number($("style").value),
+        use_speaker_boost: true
+      };
 
       try {
         const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
@@ -199,12 +275,7 @@
           body: JSON.stringify({
             text,
             model_id: modelId,
-            voice_settings: {
-              stability: preset.stability,
-              similarity_boost: preset.similarity_boost,
-              style: preset.style,
-              use_speaker_boost: true
-            }
+            voice_settings: voiceSettings
           })
         });
 
@@ -212,7 +283,7 @@
           const errText = await res.text();
           let hint = "";
           if (res.status === 402 || errText.includes("paid_plan_required")) {
-            hint = "\nتێبینی: ئەڤ Voice IDـە یێ Library/Cloned یە و ل سەر Free ب API ناهێتە بکارئینان. Premade: Rachel تاقی بکە.";
+            hint = "\nتێبینی: ئەڤ Voice IDـە ل سەر Free ب API ناهێتە بکارئینان.";
           }
           setStatus(`HTTP ${res.status}: ${errText}${hint}`, "err");
           return;
@@ -227,6 +298,18 @@
         setStatus("خەلەتی د پەیوەندیێ دا: " + err.message, "err");
       }
     }
+
+    $("emotionPreset").addEventListener("change", (e) => {
+      if (e.target.value !== "custom") applyPreset(e.target.value);
+      saveSettings();
+    });
+
+    ["stability", "similarity", "style"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        $("emotionPreset").value = "custom";
+        syncLabels();
+      });
+    });
 
     $("saveBtn").addEventListener("click", saveSettings);
     $("useRachelBtn").addEventListener("click", () => {
