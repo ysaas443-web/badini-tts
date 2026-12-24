@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Badini TTS Studio</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(17, 25, 40, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --accent-2: #8b5cf6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --input-bg: rgba(10, 15, 28, 0.75);
+      --success: #10b981;
+      --error: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.2), transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 660px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    .field { margin-bottom: 16px; }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+
+    .key-row { display: flex; gap: 8px; }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    textarea {
+      min-height: 135px;
+      resize: vertical;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .container { padding: 20px; }
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 24px var(--accent-glow);
+      padding: 14px;
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 12px 28px rgba(139, 92, 246, 0.5); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .player-card {
+      margin-top: 18px;
+      background: rgba(10, 15, 28, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: none;
+    }
+
+    .player-card.active { display: block; }
+
+    audio { width: 100%; height: 40px; border-radius: 10px; outline: none; }
+
+    .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .download-link:hover { text-decoration: underline; }
+
+    .status {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 20px;
+      word-break: break-word;
+    }
+
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--error); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">🎙️</div>
+        <div>
+          <h1>Badini TTS Studio</h1>
+          <p>دەنگکرنا تێکستێ بادینی ب ElevenLabs</p>
+        </div>
+      </div>
+      <span class="badge">RTL · HTML5</span>
+    </div>
+
+    <div class="field">
+      <label for="apiKey">
+        <span>API Key</span>
+        <span style="font-size: 11px; color: var(--muted);">پاراستی د localStorage دا</span>
+      </label>
+      <div class="key-row">
+        <input id="apiKey" type="password" placeholder="ئەی پی ئای ل ڤێرە دانێ..." autocomplete="off" />
+        <button class="btn btn-secondary" id="toggleKeyBtn" type="button" title="بینین یان ڤەشارتن">👁</button>
+        <button class="btn btn-secondary" id="saveKeyBtn" type="button">هەلگرتن</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="voiceId">Voice ID</label>
+        <input id="voiceId" type="text" value="JBFqnCBsd6RMkjVDRZzb" />
+      </div>
+      <div class="field">
+        <label for="modelId">Model ID</label>
+        <select id="modelId">
+          <option value="eleven_multilingual_v2" selected>Multilingual v2 (باشترین)</option>
+          <option value="eleven_turbo_v2_5">Turbo v2.5 (لەزتر)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="textInput">
+        <span>تێکستێ بادینی</span>
+        <span id="charCount" style="font-size: 11px; color: var(--muted);">0 پیت</span>
+      </label>
+      <textarea id="textInput" placeholder="سڵاو، ئەڤە تاقیکرنەکا دەنگکرنا بادینی یە..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="proxyUrl">Proxy URL (ئیختیاری بۆ CORS)</label>
+      <input id="proxyUrl" type="text" placeholder="بەتاڵ بهێلە یان لینکێ Cloudflare Worker بنڤیسە" />
+    </div>
+
+    <button class="btn btn-primary" id="speakBtn" type="button">
+      <span>▶</span>
+      <span>بکە دەنگ</span>
+    </button>
+
+    <div class="player-card" id="playerCard">
+      <audio id="player" controls></audio>
+      <a id="downloadLink" class="download-link" download="badini-tts.mp3">⬇ داگرتنا فایلا دەنگی (MP3)</a>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "elevenlabs_badini_key";
+    const apiKeyEl = document.getElementById("apiKey");
+    const toggleKeyBtn = document.getElementById("toggleKeyBtn");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const textInput = document.getElementById("textInput");
+    const charCount = document.getElementById("charCount");
+    const speakBtn = document.getElementById("speakBtn");
+    const playerCard = document.getElementById("playerCard");
+    const player = document.getElementById("player");
+    const downloadLink = document.getElementById("downloadLink");
+    const statusEl = document.getElementById("status");
+
+    let currentAudioUrl = null;
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (type ? ` ${type}` : "");
+    }
+
+    const savedKey = localStorage.getItem(STORAGE_KEY);
+    if (savedKey) apiKeyEl.value = savedKey;
+
+    toggleKeyBtn.addEventListener("click", () => {
+      const isPassword = apiKeyEl.type === "password";
+      apiKeyEl.type = isPassword ? "text" : "password";
+      toggleKeyBtn.textContent = isPassword ? "🙈" : "👁";
+    });
+
+    textInput.addEventListener("input", () => {
+      charCount.textContent = `${textInput.value.length} پیت`;
+    });
+
+    saveKeyBtn.addEventListener("click", () => {
+      const val = apiKeyEl.value.trim();
+      if (!val) {
+        localStorage.removeItem(STORAGE_KEY);
+        setStatus("کلیل ژ localStorage هاتە ژێبرن.", "ok");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      setStatus("کلیل ب سەرکەفتی هاتە هەلگرتن.", "ok");
+    });
+
+    speakBtn.addEventListener("click", async () => {
+      const apiKey = (apiKeyEl.value || localStorage.getItem(STORAGE_KEY) || "").trim();
+      const voiceId = document.getElementById("voiceId").value.trim();
+      const modelId = document.getElementById("modelId").value;
+      const text = textInput.value.trim();
+      const proxyUrl = document.getElementById("proxyUrl").value.trim().replace(/\/+$/, "");
+
+      if (!text) return setStatus("هیڤیە تێکستەکێ بادینی بنڤیسە.", "err");
+      if (!apiKey && !proxyUrl) return setStatus("API Key یان Proxy URL بنڤیسە.", "err");
+
+      if (apiKey) localStorage.setItem(STORAGE_KEY, apiKey);
+
+      const endpoint = proxyUrl
+        ? `${proxyUrl}/v1/text-to-speech/${encodeURIComponent(voiceId)}`
+        : `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`;
+
+      speakBtn.disabled = true;
+      setStatus("خەریکێ چێکرنا دەنگی یە...");
+
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (apiKey) headers["xi-api-key"] = apiKey;
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ text, model_id: modelId }),
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+
+        const blob = await res.blob();
+        if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = URL.createObjectURL(blob);
+
+        player.src = currentAudioUrl;
+        downloadLink.href = currentAudioUrl;
+        playerCard.classList.add("active");
+        await player.play();
+        setStatus("دەنگ ب سەرکەفتی هاتە چێکرن!", "ok");
+      } catch (err) {
+        setStatus(`خەلەتی: ${err.message}`, "err");
+      } finally {
+        speakBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
